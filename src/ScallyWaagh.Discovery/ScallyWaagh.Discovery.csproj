@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>ScallyWaagh.Discovery</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ScallyWaagh.Core\ScallyWaagh.Core.csproj" />
+  </ItemGroup>
+</Project>

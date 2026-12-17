@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ScallyWaagh.App/ScallyWaagh.App.csproj" />
+    <Project Path="src/ScallyWaagh.Changes/ScallyWaagh.Changes.csproj" />
+    <Project Path="src/ScallyWaagh.Core/ScallyWaagh.Core.csproj" />
+    <Project Path="src/ScallyWaagh.Discovery/ScallyWaagh.Discovery.csproj" />
+    <Project Path="src/ScallyWaagh.GameAdapters/ScallyWaagh.GameAdapters.csproj" />
+    <Project Path="src/ScallyWaagh.Windows/ScallyWaagh.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ScallyWaagh.Tests/ScallyWaagh.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/ScallyWaagh.Cli/ScallyWaagh.Cli.csproj" />
+  </Folder>
+</Solution>

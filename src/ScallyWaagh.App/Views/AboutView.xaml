@@ -1,0 +1,26 @@
+<UserControl x:Class="ScallyWaagh.App.Views.AboutView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="32,28,32,20" Focusable="False">
+        <StackPanel MaxWidth="760" HorizontalAlignment="Left">
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
+                <Image Source="pack://application:,,,/Assets/logo-256.png" Width="120" Height="120" AutomationProperties.Name="ScallyWaagh! orc logo"/>
+                <StackPanel VerticalAlignment="Center" Margin="22,0,0,0">
+                    <TextBlock Text="ScallyWaagh!" FontSize="34" FontWeight="Bold"/>
+                    <TextBlock Text="{Binding Version}" Style="{StaticResource Muted}" FontSize="14"/>
+                    <TextBlock Text="{Binding License}" Style="{StaticResource Muted}" FontSize="14"/>
+                </StackPanel>
+            </StackPanel>
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <TextBlock Text="Understands your PC, finds your games, and sets them up for the best picture your hardware can hold, without risky system tweaks." Margin="0,0,0,10" FontSize="15"/>
+                    <TextBlock Style="{StaticResource Muted}" FontSize="13" Margin="0,0,0,6"
+                               Text="Automatic changes are made only for games with a verified adapter (Satisfactory and Valheim in this version). Every other game gets its own page and a manual checklist."/>
+                    <TextBlock Style="{StaticResource Muted}" FontSize="13" Margin="0,0,0,6"
+                               Text="Recommendations are rules-based estimates. ScallyWaagh! does not predict FPS and does not claim savings it has not measured."/>
+                    <TextBlock Text="{Binding Repo}" Foreground="{StaticResource Cyan}" Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

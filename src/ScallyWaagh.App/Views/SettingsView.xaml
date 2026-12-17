@@ -1,0 +1,92 @@
+<UserControl x:Class="ScallyWaagh.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="32,28,32,20" Focusable="False">
+        <StackPanel MaxWidth="1100" HorizontalAlignment="Left">
+            <TextBlock Text="Settings" Style="{StaticResource H1}" Margin="0,0,0,18"/>
+
+            <!-- Personal Preferences: first section, applies above all games (PRD Section 21) -->
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <TextBlock Text="Personal Preferences" Style="{StaticResource H2}" FontSize="20"/>
+                    <TextBlock Style="{StaticResource Muted}" FontSize="13.5" Margin="0,0,0,12"
+                               Text="Effects you dislike, turned off once for every game. These beat every budget and preset. A custom choice on a game's page overrides them for that game only. Games with a verified adapter get the change in their next preview; other games show it in their manual checklist."/>
+                    <WrapPanel Margin="0,0,0,14">
+                        <Button Content="Clean image (recommended set)" Command="{Binding CleanImageCommand}" Margin="0,0,10,6"
+                                ToolTip="Turns off motion blur, film grain, chromatic aberration, vignette and lens dirt"/>
+                        <Button Content="Apply to all supported games…" Command="{Binding ApplyToAllGamesCommand}" Style="{StaticResource PrimaryButton}" Margin="0,0,10,6"/>
+                        <Button Content="Clear all" Command="{Binding ClearAllCommand}" Margin="0,0,10,6"/>
+                    </WrapPanel>
+                    <TextBlock Text="{Binding Message}" Foreground="{StaticResource Good}" Margin="0,0,0,10" Visibility="{Binding Message, Converter={StaticResource NullVis}}"/>
+
+                    <ItemsControl ItemsSource="{Binding Effects}" KeyboardNavigation.TabNavigation="Continue">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="0,10">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Margin="0,0,16,0">
+                                            <TextBlock Text="{Binding Label}" FontWeight="SemiBold" FontSize="14.5"/>
+                                            <TextBlock Text="{Binding Description}" Style="{StaticResource Muted}"/>
+                                            <TextBlock Text="{Binding ComfortNote}" Foreground="{StaticResource Cyan}" FontSize="12" Visibility="{Binding ComfortNote, Converter={StaticResource NullVis}}"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" AutomationProperties.Name="{Binding Label}">
+                                            <RadioButton Style="{StaticResource SmallSegment}" Content="Always off" MinWidth="96" GroupName="{Binding Label}"
+                                                         IsChecked="{Binding Choice, Converter={StaticResource Equals}, ConverterParameter=AlwaysOff}"/>
+                                            <RadioButton Style="{StaticResource SmallSegment}" Content="Always on" MinWidth="96" GroupName="{Binding Label}"
+                                                         IsChecked="{Binding Choice, Converter={StaticResource Equals}, ConverterParameter=AlwaysOn}"
+                                                         Visibility="{Binding AllowsAlwaysOn, Converter={StaticResource BoolVis}}"/>
+                                            <RadioButton Style="{StaticResource SmallSegment}" Content="No preference" MinWidth="110" GroupName="{Binding Label}"
+                                                         IsChecked="{Binding Choice, Converter={StaticResource Equals}, ConverterParameter=NoPreference}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <TextBlock Text="Game folders" Style="{StaticResource H2}"/>
+                    <TextBlock Style="{StaticResource Muted}" Margin="0,0,0,10"
+                               Text="Launchers (Steam with all its libraries, Epic, GOG, Ubisoft, Battle.net, EA and more, Xbox) are always read. ScallyWaagh! never scans whole disks; it only looks inside the folders below."/>
+                    <CheckBox IsChecked="{Binding ScanDefaultFolders}" Content="Also look in game folders at each drive's top level (names ending in 'Games', e.g. C:\Games, D:\GOG Games)"/>
+                    <ItemsControl ItemsSource="{Binding ScanFolders}" Margin="0,8,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,2">
+                                    <Button DockPanel.Dock="Right" Content="Remove" Style="{StaticResource LinkButton}"
+                                            Command="{Binding DataContext.RemoveFolderCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"/>
+                                    <TextBlock Text="{Binding}" VerticalAlignment="Center"/>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Content="Add folder to scan…" Command="{Binding AddFolderCommand}" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <TextBlock Text="Privacy &amp; data" Style="{StaticResource H2}"/>
+                    <TextBlock Text="Everything stays on this PC. No account, no telemetry, no uploads. Backups, history and logs are kept in your user folder:" Margin="0,0,0,6"/>
+                    <TextBlock Text="{Binding DataFolder}" Foreground="{StaticResource Cyan}"/>
+                    <Button Content="Open data folder" Command="{Binding OpenDataFolderCommand}" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <TextBlock Text="What ScallyWaagh! never does" Style="{StaticResource H2}"/>
+                    <TextBlock Style="{StaticResource Muted}" FontSize="13"
+                               Text="Edit a running game · guess at unknown settings · inject into games or touch anti-cheat · change Windows resolution, refresh rate or HDR · disable security features or services · need administrator rights."/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

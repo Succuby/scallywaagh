@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="ScallyWaagh! orc logo">
+  <title>ScallyWaagh!</title>
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="65%">
+      <stop offset="0" stop-color="#142A46"/>
+      <stop offset="1" stop-color="#0D1E35"/>
+    </radialGradient>
+    <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5E9E62"/>
+      <stop offset="1" stop-color="#3F7D4C"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- badge -->
+  <circle cx="128" cy="128" r="120" fill="url(#bg)" stroke="#248CFF" stroke-width="8"/>
+
+  <!-- ears -->
+  <path d="M82 112 L24 84 L40 108 L30 112 L80 138 Z" fill="#3F7D4C"/>
+  <path d="M174 112 L232 84 L216 108 L226 112 L176 138 Z" fill="#3F7D4C"/>
+  <path d="M74 116 L42 100 L50 112 L74 126 Z" fill="#2C5A37"/>
+  <path d="M182 116 L214 100 L206 112 L182 126 Z" fill="#2C5A37"/>
+
+  <!-- head -->
+  <path d="M84 100 Q84 54 128 52 Q172 54 172 100 L184 148 Q182 200 128 210 Q74 200 72 148 Z" fill="url(#skin)"/>
+
+  <!-- topknot -->
+  <path d="M116 56 Q120 30 128 22 Q136 30 140 56 Z" fill="#0B1729"/>
+
+  <!-- brow -->
+  <path d="M82 104 L124 118 L132 118 L174 104 L172 120 L132 130 L124 130 L84 120 Z" fill="#2C5A37"/>
+
+  <!-- eyes -->
+  <g fill="#40C9FF" filter="url(#glow)">
+    <path d="M92 126 L120 133 L116 142 L97 137 Z"/>
+    <path d="M164 126 L136 133 L140 142 L159 137 Z"/>
+  </g>
+
+  <!-- scar -->
+  <path d="M150 112 L162 152" stroke="#2C5A37" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- nose -->
+  <path d="M120 144 L136 144 L142 162 L114 162 Z" fill="#2C5A37"/>
+
+  <!-- jaw / mouth -->
+  <path d="M94 176 Q128 192 162 176 L160 186 Q128 200 96 186 Z" fill="#0B1729"/>
+
+  <!-- tusks -->
+  <path d="M100 184 L114 186 L104 154 Z" fill="#F2F7FF"/>
+  <path d="M156 184 L142 186 L152 154 Z" fill="#F2F7FF"/>
+</svg>

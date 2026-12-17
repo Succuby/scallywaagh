@@ -1,0 +1,62 @@
+<Window x:Class="ScallyWaagh.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:ScallyWaagh.App"
+        xmlns:v="clr-namespace:ScallyWaagh.App.Views"
+        Title="ScallyWaagh!" Height="900" Width="1440" MinWidth="1000" MinHeight="640"
+        Background="{StaticResource Bg}" Foreground="{StaticResource Text}"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14"
+        Icon="pack://application:,,,/Assets/scallywaagh.ico"
+        WindowStartupLocation="CenterScreen" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+    <Window.Resources>
+        <DataTemplate DataType="{x:Type local:LibraryViewModel}"><v:LibraryView/></DataTemplate>
+        <DataTemplate DataType="{x:Type local:GamePageViewModel}"><v:GameView/></DataTemplate>
+        <DataTemplate DataType="{x:Type local:SettingsViewModel}"><v:SettingsView/></DataTemplate>
+        <DataTemplate DataType="{x:Type local:SystemViewModel}"><v:SystemView/></DataTemplate>
+        <DataTemplate DataType="{x:Type local:HistoryViewModel}"><v:HistoryView/></DataTemplate>
+        <DataTemplate DataType="{x:Type local:AboutViewModel}"><v:AboutView/></DataTemplate>
+    </Window.Resources>
+    <Grid Background="{StaticResource Bg}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="236"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Sidebar -->
+        <Border Background="{StaticResource Sidebar}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="20,22,12,26">
+                    <Image Source="pack://application:,,,/Assets/logo-256.png" Width="46" Height="46" RenderOptions.BitmapScalingMode="HighQuality"
+                           AutomationProperties.Name="ScallyWaagh! orc logo"/>
+                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="ScallyWaagh!" FontSize="19" FontWeight="Bold"/>
+                        <TextBlock Text="Game settings, done right" Style="{StaticResource Muted}" FontSize="11.5"/>
+                    </StackPanel>
+                </StackPanel>
+                <TextBlock DockPanel.Dock="Bottom" Text="{Binding StatusText}" Style="{StaticResource Muted}" Margin="22,0,16,18" FontSize="11.5"/>
+                <StackPanel KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Cycle">
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="nav" Content="Games Library" AutomationProperties.Name="Games Library"
+                                 Command="{Binding NavigateCommand}" CommandParameter="library"
+                                 IsChecked="{Binding Nav, Mode=OneWay, Converter={StaticResource Equals}, ConverterParameter=library}"/>
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="nav" Content="Optimization" AutomationProperties.Name="Optimization"
+                                 Command="{Binding NavigateCommand}" CommandParameter="optimization"
+                                 IsChecked="{Binding Nav, Mode=OneWay, Converter={StaticResource Equals}, ConverterParameter=optimization}"/>
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="nav" Content="System &amp; Displays" AutomationProperties.Name="System and Displays"
+                                 Command="{Binding NavigateCommand}" CommandParameter="system"
+                                 IsChecked="{Binding Nav, Mode=OneWay, Converter={StaticResource Equals}, ConverterParameter=system}"/>
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="nav" Content="History &amp; Restore" AutomationProperties.Name="History and Restore"
+                                 Command="{Binding NavigateCommand}" CommandParameter="history"
+                                 IsChecked="{Binding Nav, Mode=OneWay, Converter={StaticResource Equals}, ConverterParameter=history}"/>
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="nav" Content="Settings" AutomationProperties.Name="Settings"
+                                 Command="{Binding NavigateCommand}" CommandParameter="settings"
+                                 IsChecked="{Binding Nav, Mode=OneWay, Converter={StaticResource Equals}, ConverterParameter=settings}"/>
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="nav" Content="About" AutomationProperties.Name="About"
+                                 Command="{Binding NavigateCommand}" CommandParameter="about"
+                                 IsChecked="{Binding Nav, Mode=OneWay, Converter={StaticResource Equals}, ConverterParameter=about}"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <ContentControl Grid.Column="1" Content="{Binding CurrentPage}" Focusable="False"/>
+    </Grid>
+</Window>

@@ -1,0 +1,125 @@
+<UserControl x:Class="ScallyWaagh.App.Views.LibraryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel Margin="32,28,32,20">
+        <Grid DockPanel.Dock="Top" Margin="0,0,0,6">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="Games Library" Style="{StaticResource H1}"/>
+                <TextBlock Text="{Binding Summary}" Style="{StaticResource Muted}" Margin="0,4,0,0"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="Add game folder…" Command="{Binding AddGameCommand}" Margin="0,0,10,0"
+                        ToolTip="Add a game that no launcher knows about"/>
+                <Button Content="Rescan" Command="{Binding RescanCommand}" Style="{StaticResource PrimaryButton}"/>
+            </StackPanel>
+        </Grid>
+
+        <TextBox DockPanel.Dock="Top" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Margin="0,14,0,14"
+                 AutomationProperties.Name="Search games" ToolTip="Search by game name or launcher"/>
+
+        <ItemsControl DockPanel.Dock="Bottom" ItemsSource="{Binding Warnings}" Margin="0,8,0,0">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate><TextBlock Text="{Binding}" Foreground="{StaticResource Warn}" FontSize="12"/></DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Grid>
+            <TextBlock Text="Finding your games…" Style="{StaticResource Muted}" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Visibility="{Binding Main.IsScanning, Converter={StaticResource BoolVis}}"/>
+            <ListBox x:Name="List" ItemsSource="{Binding View}" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     KeyboardNavigation.TabNavigation="Continue" AutomationProperties.Name="Games"
+                     VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.ScrollUnit="Pixel">
+                <ListBox.InputBindings>
+                    <KeyBinding Key="Enter" Command="{Binding Main.OpenGameCommand}" CommandParameter="{Binding SelectedItem, ElementName=List}"/>
+                </ListBox.InputBindings>
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Margin" Value="0,0,0,8"/>
+                        <Setter Property="AutomationProperties.Name" Value="{Binding Game.Name}"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <Border x:Name="b" Background="{StaticResource Card}" CornerRadius="10" Padding="10" BorderBrush="Transparent" BorderThickness="2">
+                                        <ContentPresenter/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="b" Property="Background" Value="{StaticResource CardHover}"/>
+                                        </Trigger>
+                                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                            <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Cyan}"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Cursor="Hand" Background="Transparent">
+                            <Grid.InputBindings>
+                                <MouseBinding Gesture="LeftClick" Command="{Binding DataContext.Main.OpenGameCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}"/>
+                            </Grid.InputBindings>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Width="140" Height="66" CornerRadius="6" Background="#1E3A60" ClipToBounds="True">
+                                <Grid>
+                                    <TextBlock Text="{Binding Initials}" FontSize="22" FontWeight="Bold" Foreground="{StaticResource Subtle}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Image Source="{Binding Game.CoverImagePath, Converter={StaticResource ImagePath}}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                </Grid>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="6,0,12,0">
+                                <TextBlock Text="{Binding Game.Name}" FontSize="16.5" FontWeight="SemiBold"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                    <Border Style="{StaticResource Pill}"><TextBlock Text="{Binding Game.Source}" FontSize="11.5"/></Border>
+                                    <Border Style="{StaticResource Pill}">
+                                        <TextBlock Text="{Binding RunningText}" FontSize="11.5">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{StaticResource Subtle}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                                                            <Setter Property="Foreground" Value="{StaticResource Good}"/>
+                                                            <Setter Property="FontWeight" Value="Bold"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Border>
+                                    <Border Style="{StaticResource Pill}">
+                                        <TextBlock Text="{Binding StatusText}" FontSize="11.5">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{StaticResource Subtle}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsSupported}" Value="True">
+                                                            <Setter Property="Foreground" Value="{StaticResource Cyan}"/>
+                                                            <Setter Property="FontWeight" Value="Bold"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock Text="{Binding StatusDetail}" Style="{StaticResource Muted}" Margin="0,6,0,0" FontSize="12"/>
+                            </StackPanel>
+                            <Button Grid.Column="2" Content="Open Settings" VerticalAlignment="Center" Margin="0,0,6,0"
+                                    Command="{Binding DataContext.Main.OpenGameCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}"
+                                    AutomationProperties.Name="{Binding Game.Name, StringFormat='Open settings for {0}'}"/>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Grid>
+    </DockPanel>
+</UserControl>

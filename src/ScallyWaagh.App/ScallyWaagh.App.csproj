@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>ScallyWaagh.App</RootNamespace>
+    <AssemblyName>ScallyWaagh</AssemblyName>
+    <ApplicationIcon>..\..\assets\scallywaagh.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <NoWarn>$(NoWarn);MVVMTK0045</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ScallyWaagh.Core\ScallyWaagh.Core.csproj" />
+    <ProjectReference Include="..\ScallyWaagh.Windows\ScallyWaagh.Windows.csproj" />
+    <ProjectReference Include="..\ScallyWaagh.Discovery\ScallyWaagh.Discovery.csproj" />
+    <ProjectReference Include="..\ScallyWaagh.GameAdapters\ScallyWaagh.GameAdapters.csproj" />
+    <ProjectReference Include="..\ScallyWaagh.Changes\ScallyWaagh.Changes.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="..\..\assets\logo-256.png" Link="Assets\logo-256.png" />
+    <Resource Include="..\..\assets\scallywaagh.ico" Link="Assets\scallywaagh.ico" />
+  </ItemGroup>
+</Project>
