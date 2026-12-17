@@ -18,8 +18,11 @@
             </StackPanel>
         </Grid>
 
-        <TextBox DockPanel.Dock="Top" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Margin="0,14,0,14"
-                 AutomationProperties.Name="Search games" ToolTip="Search by game name or launcher"/>
+        <Grid DockPanel.Dock="Top" Margin="0,14,0,14">
+            <TextBox x:Name="SearchBox" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Search games" ToolTip="Search by game name or launcher"/>
+            <TextBlock Text="Search games or launchers…" Style="{StaticResource Muted}" FontSize="14" Margin="13,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                       Visibility="{Binding Text.IsEmpty, ElementName=SearchBox, Converter={StaticResource BoolVis}}"/>
+        </Grid>
 
         <ItemsControl DockPanel.Dock="Bottom" ItemsSource="{Binding Warnings}" Margin="0,8,0,0">
             <ItemsControl.ItemTemplate>
@@ -73,6 +76,8 @@
                             <Border Width="140" Height="66" CornerRadius="6" Background="#1E3A60" ClipToBounds="True">
                                 <Grid>
                                     <TextBlock Text="{Binding Initials}" FontSize="22" FontWeight="Bold" Foreground="{StaticResource Subtle}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Rectangle Fill="#1E3A60"/>
+                                    <Image Source="{Binding Game.ExecutablePath, Converter={StaticResource ExeIcon}}" Width="36" Height="36"/>
                                     <Image Source="{Binding Game.CoverImagePath, Converter={StaticResource ImagePath}}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
                                 </Grid>
                             </Border>
@@ -113,9 +118,13 @@
                                 </StackPanel>
                                 <TextBlock Text="{Binding StatusDetail}" Style="{StaticResource Muted}" Margin="0,6,0,0" FontSize="12"/>
                             </StackPanel>
-                            <Button Grid.Column="2" Content="Open Settings" VerticalAlignment="Center" Margin="0,0,6,0"
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Content="▶ Play" Margin="0,0,8,0" Command="{Binding DataContext.Main.LaunchCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}"
+                                    AutomationProperties.Name="{Binding Game.Name, StringFormat='Play {0}'}"/>
+                            <Button Content="Open Settings" VerticalAlignment="Center" Margin="0,0,6,0"
                                     Command="{Binding DataContext.Main.OpenGameCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}"
                                     AutomationProperties.Name="{Binding Game.Name, StringFormat='Open settings for {0}'}"/>
+                            </StackPanel>
                         </Grid>
                     </DataTemplate>
                 </ListBox.ItemTemplate>

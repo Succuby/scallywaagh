@@ -52,6 +52,24 @@
 
             <Border Style="{StaticResource CardBorder}">
                 <StackPanel>
+                    <TextBlock Text="Adaptive optimization" Style="{StaticResource H2}"/>
+                    <CheckBox IsChecked="{Binding AdaptiveEnabled}" Content="Measure how games run and suggest small changes after you quit (opt-in)" FontWeight="SemiBold"/>
+                    <TextBlock Style="{StaticResource Muted}" Margin="22,2,0,10"
+                               Text="Read-only while you play: CPU, GPU and memory use from Windows counters. FPS is not measured (that needs game hooks or admin rights). Sessions under 5 minutes are ignored. Suggestions are one setting at a time, only for supported games, and always go through the normal preview, backup and Apply."/>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <TextBlock Text="Keep measurements for" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <ComboBox ItemsSource="{Binding RetentionOptions}" SelectedItem="{Binding RetentionDays}" MinWidth="90" Width="90" AutomationProperties.Name="Retention days"/>
+                        <TextBlock Text="days" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                    </StackPanel>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Delete play history" Command="{Binding DeleteSessionsCommand}"/>
+                        <TextBlock Text="{Binding SessionsText}" Style="{StaticResource Muted}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
                     <TextBlock Text="Game folders" Style="{StaticResource H2}"/>
                     <TextBlock Style="{StaticResource Muted}" Margin="0,0,0,10"
                                Text="Launchers (Steam with all its libraries, Epic, GOG, Ubisoft, Battle.net, EA and more, Xbox) are always read. ScallyWaagh! never scans whole disks; it only looks inside the folders below."/>
@@ -76,7 +94,11 @@
                     <TextBlock Text="Privacy &amp; data" Style="{StaticResource H2}"/>
                     <TextBlock Text="Everything stays on this PC. No account, no telemetry, no uploads. Backups, history and logs are kept in your user folder:" Margin="0,0,0,6"/>
                     <TextBlock Text="{Binding DataFolder}" Foreground="{StaticResource Cyan}"/>
-                    <Button Content="Open data folder" Command="{Binding OpenDataFolderCommand}" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+                    <WrapPanel Margin="0,10,0,0">
+                        <Button Content="Open data folder" Command="{Binding OpenDataFolderCommand}" Margin="0,0,10,6"/>
+                        <Button Content="Export diagnostics…" Command="{Binding ExportDiagnosticsCommand}" Margin="0,0,10,6" ToolTip="Saves a zip with logs and settings, your Windows user name removed. Nothing is sent."/>
+                        <Button Content="Show welcome choices again" Command="{Binding ShowWelcomeCommand}" Margin="0,0,10,6"/>
+                    </WrapPanel>
                 </StackPanel>
             </Border>
 

@@ -7,3 +7,5 @@ publish/
 TestResults/
 # Runnable build copied to the folder top for convenience; released on GitHub instead
 /ScallyWaagh.exe
+releases/
+/ScallyWaagh-Setup.exe

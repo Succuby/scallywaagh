@@ -19,7 +19,8 @@ public sealed record BackupRecord(
     string FingerprintAfter,
     ChangeStatus Status,
     string? Note = null,
-    DateTimeOffset? RestoredAt = null);
+    DateTimeOffset? RestoredAt = null,
+    string? GameVersion = null);
 
 public sealed record ChangeResult(bool Success, string Message, BackupRecord? Record = null, bool NeedsConfirmation = false);
 
@@ -83,7 +84,7 @@ public sealed class ChangeService(AppPaths paths, HistoryRepository history, IPr
         var labels = changes.ToDictionary(c => c.Key, c => adapter.Settings.First(s => s.Id == c.Key).Label);
         BackupRecord Record(ChangeStatus status, string fingerprint, string? note) => new(
             id2, game.Id, game.Name, adapter.AdapterId, adapter.AdapterVersion, DateTimeOffset.Now, backup,
-            before.ToDictionary(k => k.Key, k => k.Value), changes.ToDictionary(k => k.Key, k => k.Value), labels, fingerprint, status, note);
+            before.ToDictionary(k => k.Key, k => k.Value), changes.ToDictionary(k => k.Key, k => k.Value), labels, fingerprint, status, note, null, game.Version);
 
         if (processes.IsRunning(game, adapter.ProcessNames))
             return new(false, $"{game.Name} started while preparing. Nothing was changed.");

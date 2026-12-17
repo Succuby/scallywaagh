@@ -4,6 +4,21 @@ using ScallyWaagh.GameAdapters;
 using ScallyWaagh.Windows;
 
 // Read-only diagnostic: prints the hardware scan, every discovered game and what each adapter reads. Writes nothing.
+if (args.Contains("--bg"))
+{
+    var sw = System.Diagnostics.Stopwatch.StartNew();
+    var gpuOnly = GpuUsage.PerProcess();
+    Console.WriteLine($"gpu counters: {sw.ElapsedMilliseconds} ms, {gpuOnly.Count} pids");
+    sw.Restart();
+    var views = new BackgroundAppService().Scan(DiscoveryService.CreateDefault().Discover(new DiscoveryContext([], [])).Games);
+    Console.WriteLine($"full scan: {sw.ElapsedMilliseconds} ms, {views.Count} processes");
+    foreach (var g in views.GroupBy(v => v.Category)) Console.WriteLine($"  {g.Key}: {g.Count()}  e.g. {string.Join(", ", g.Select(v => v.Name).Distinct().Take(8))}");
+    foreach (var v in views.Where(v => v.Category is ProcessCategory.UserApplication or ProcessCategory.OptionalBackground).DistinctBy(v => v.Name))
+        Console.WriteLine($"  [{v.Category}] {v.Name} cpu={v.CpuPercent} ram={Format.Bytes(v.RamBytes)} gpu={v.GpuPercent} win={v.HasWindow} {string.Join(" ", v.Warnings)}");
+    foreach (var c in new WindowsGamingProbe().Check(new WindowsSystemProbe().Scan())) Console.WriteLine($"CHECK {c.Name}: {c.Value} [{c.Status}]");
+    Console.WriteLine("Satisfactory upscalers: " + string.Join(", ", UpscalerDetector.Detect(@"C:\Program Files (x86)\Steam\steamapps\common\Satisfactory").Names()));
+    return;
+}
 var snap = new WindowsSystemProbe().Scan();
 Console.WriteLine($"Scanned {snap.ScannedAt:g}");
 Console.WriteLine($"CPU  {Format.Or(snap.Cpu.Name)} | cores {Format.Or(snap.Cpu.Cores)} | threads {Format.Or(snap.Cpu.LogicalProcessors)}");

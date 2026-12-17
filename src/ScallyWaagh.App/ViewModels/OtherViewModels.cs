@@ -1,5 +1,8 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.IO;
+using System.IO.Compression;
+using System.Text;
 using System.Reflection;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -40,12 +43,99 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty] string? message;
     public string DataFolder => Log.Redact(S.Paths.Root);
 
+    [ObservableProperty] bool adaptiveEnabled;
+    [ObservableProperty] int retentionDays;
+    [ObservableProperty] string sessionsText = "";
+    public IReadOnlyList<int> RetentionOptions { get; } = [7, 30, 90];
+    bool _loading;
+
     public SettingsViewModel(MainViewModel main)
     {
         _main = main;
         LoadEffects();
         foreach (var f in S.State.ScanFolders) ScanFolders.Add(f);
         scanDefaultFolders = S.State.ScanDefaultGameFolders;
+        Reload();
+    }
+
+    public void Reload()
+    {
+        _loading = true;
+        AdaptiveEnabled = S.State.Adaptive.Enabled;
+        RetentionDays = S.State.Adaptive.RetentionDays;
+        var n = S.Sessions.Sessions().Count;
+        SessionsText = n == 0 ? "No play sessions stored." : $"{n} play session(s) stored on this PC.";
+        LoadEffects();
+        _loading = false;
+    }
+
+    partial void OnAdaptiveEnabledChanged(bool value)
+    {
+        if (_loading) return;
+        S.State.Adaptive.Enabled = value;
+        S.Save();
+        Message = value
+            ? "Adaptive optimization is on. It starts measuring the next time a game starts (read-only)."
+            : "Adaptive optimization is off. No more measurements are collected; stored ones stay until you delete them.";
+    }
+
+    partial void OnRetentionDaysChanged(int value)
+    {
+        if (_loading) return;
+        S.State.Adaptive.RetentionDays = value;
+        S.Save();
+        S.Sessions.Prune(value);
+        Reload();
+    }
+
+    [RelayCommand]
+    void DeleteSessions()
+    {
+        if (!MainViewModel.Confirm("Delete play history?", "Deletes every stored session measurement and pending suggestion on this PC. This cannot be undone.", ok: "Delete")) return;
+        S.Sessions.DeleteAll();
+        Reload();
+        _main.CurrentGame?.Reload();
+        Message = "Play history deleted.";
+    }
+
+    [RelayCommand]
+    void ShowWelcome() => _main.ShowOnboarding();
+
+    /// <summary>Zips logs, settings and history with the Windows user name removed, for sharing in a bug report.</summary>
+    [RelayCommand]
+    void ExportDiagnostics()
+    {
+        var dlg = new SaveFileDialog { FileName = $"ScallyWaagh-diagnostics-{DateTime.Now:yyyyMMdd-HHmm}.zip", Filter = "Zip file|*.zip" };
+        if (dlg.ShowDialog() != true) return;
+        try
+        {
+            if (File.Exists(dlg.FileName)) File.Delete(dlg.FileName);
+            using var zip = ZipFile.Open(dlg.FileName, ZipArchiveMode.Create);
+            void Add(string path, string name)
+            {
+                if (!File.Exists(path)) return;
+                var e = zip.CreateEntry(name);
+                using var w = new StreamWriter(e.Open());
+                w.Write(Log.Redact(File.ReadAllText(path)).Replace(Environment.UserName, "<user>", StringComparison.OrdinalIgnoreCase));
+            }
+            Add(S.Paths.StateFile, "state.json");
+            Add(S.Paths.HistoryFile, "history.json");
+            Add(Path.Combine(S.Paths.Root, "cleanup-log.json"), "cleanup-log.json");
+            Add(Path.Combine(S.Paths.Root, "sessions.json"), "sessions.json");
+            foreach (var log in Directory.EnumerateFiles(S.Paths.LogsFolder, "*.log").OrderByDescending(f => f).Take(7))
+                Add(log, "logs/" + Path.GetFileName(log));
+            var report = new StringBuilder();
+            var snap = _main.Snapshot;
+            report.AppendLine($"ScallyWaagh! {Assembly.GetExecutingAssembly().GetName().Version}");
+            report.AppendLine($"Windows {snap.Os.ProductName} {snap.Os.DisplayVersion} build {snap.Os.Build}");
+            report.AppendLine($"CPU {snap.Cpu.Name}; GPU {string.Join(", ", snap.Gpus.Select(g => g.Name))}; RAM {Format.Bytes(snap.Memory.TotalBytes)}");
+            foreach (var d in snap.Displays) report.AppendLine($"Display {d.Title}: {d.Current} preferred {d.Preferred}");
+            foreach (var g in _main.Games) report.AppendLine($"Game {g.Game.Name} [{g.Game.Source}] {g.StatusText} v{g.Game.Version}");
+            var r = zip.CreateEntry("report.txt");
+            using (var w = new StreamWriter(r.Open())) w.Write(Log.Redact(report.ToString()));
+            Message = $"Diagnostics saved to {Log.Redact(dlg.FileName)}. Your Windows user name was removed. Nothing was sent anywhere.";
+        }
+        catch (Exception ex) { Message = $"Could not export diagnostics: {ex.Message}"; }
     }
 
     void LoadEffects()
@@ -57,6 +147,7 @@ public partial class SettingsViewModel : ObservableObject
 
     void OnEffectChanged()
     {
+        if (_loading) return;
         foreach (var e in Effects)
         {
             if (e.Choice == EffectChoice.NoPreference) S.State.Preferences.Global.Remove(e.Info.Id);
@@ -170,7 +261,15 @@ public partial class SystemViewModel(MainViewModel main) : ObservableObject
     public ObservableCollection<Fact> Facts { get; } = [];
     public ObservableCollection<DisplayCard> DisplayCards { get; } = [];
     public ObservableCollection<string> Warnings { get; } = [];
+    public ObservableCollection<WindowsCheck> Checks { get; } = [];
     [ObservableProperty] string scannedAt = "";
+
+    [RelayCommand]
+    void OpenSettings(string? uri)
+    {
+        if (string.IsNullOrEmpty(uri)) return;
+        try { Process.Start(new ProcessStartInfo(uri) { UseShellExecute = true }); } catch { }
+    }
 
     public void Refresh()
     {
@@ -205,6 +304,8 @@ public partial class SystemViewModel(MainViewModel main) : ObservableObject
         }
         Warnings.Clear();
         foreach (var w in s.Warnings) Warnings.Add(w);
+        Checks.Clear();
+        foreach (var c in main.S.WindowsProbe.Check(s)) Checks.Add(c);
     }
 
     [RelayCommand]
@@ -252,9 +353,38 @@ public partial class HistoryViewModel(MainViewModel main) : ObservableObject
     }
 }
 
-public sealed class AboutViewModel
+public partial class AboutViewModel : ObservableObject
 {
     public string Version => $"Version {Assembly.GetExecutingAssembly().GetName().Version?.ToString(3)}";
     public string License => "MIT License · © 2026 Succuby";
     public string Repo => "https://github.com/Succuby/scallywaagh";
+    [ObservableProperty] string? updateStatus;
+    [ObservableProperty] bool isChecking;
+
+    /// <summary>Only runs when you click it: asks GitHub Releases for a newer version. No background checks, nothing else is sent.</summary>
+    [RelayCommand]
+    async Task CheckForUpdates()
+    {
+        IsChecking = true;
+        try
+        {
+            var mgr = new Velopack.UpdateManager(new Velopack.Sources.GithubSource(Repo, null, false));
+            if (!mgr.IsInstalled)
+            {
+                UpdateStatus = "This is the portable copy. Install with ScallyWaagh-Setup.exe for one-click updates, or download new versions from GitHub Releases.";
+                return;
+            }
+            var info = await mgr.CheckForUpdatesAsync();
+            if (info is null) { UpdateStatus = "You have the latest version."; return; }
+            if (!MainViewModel.Confirm("Update available", $"Version {info.TargetFullRelease.Version} is available. Download and restart now? Your settings, backups and history are kept.", ok: "Update")) return;
+            UpdateStatus = "Downloading…";
+            await mgr.DownloadUpdatesAsync(info);
+            mgr.ApplyUpdatesAndRestart(info);
+        }
+        catch (Exception ex) { UpdateStatus = $"Could not check for updates: {ex.Message}"; }
+        finally { IsChecking = false; }
+    }
+
+    [RelayCommand]
+    void OpenRepo() => Process.Start(new ProcessStartInfo(Repo) { UseShellExecute = true });
 }

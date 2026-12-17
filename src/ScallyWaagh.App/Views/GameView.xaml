@@ -24,7 +24,10 @@
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
+                <Button Grid.Column="3" Content="▶  Play" Style="{StaticResource PrimaryButton}" Command="{Binding LaunchCommand}" VerticalAlignment="Center" MinWidth="120"
+                        ToolTip="Runs Gaming Session Cleanup (if on), then starts the game through its launcher" AutomationProperties.Name="Play game"/>
                 <Button Content="← Library" Command="{Binding BackCommand}" VerticalAlignment="Center" Margin="0,0,18,0" AutomationProperties.Name="Back to Games Library"/>
                 <Border Grid.Column="1" Width="170" Height="80" CornerRadius="8" Background="#1E3A60" ClipToBounds="True" Margin="0,0,18,0">
                     <Grid>
@@ -82,6 +85,11 @@
                 </Style>
             </Border.Style>
             <TextBlock Text="{Binding Message}" FontSize="13.5"/>
+        </Border>
+
+        <Border DockPanel.Dock="Top" Margin="28,10,28,0" Padding="14,10" CornerRadius="8" Background="#3A2E12"
+                Visibility="{Binding VersionWarning, Converter={StaticResource NullVis}}">
+            <TextBlock Text="{Binding VersionWarning}" Foreground="{StaticResource Warn}" FontSize="13"/>
         </Border>
 
         <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="28,16,28,8" Focusable="False">
@@ -349,6 +357,78 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardBorder}">
+                        <StackPanel>
+                            <TextBlock Text="Adaptive optimization" Style="{StaticResource H2}"/>
+                            <TextBlock Text="{Binding AdaptiveStatus}" Style="{StaticResource Muted}"/>
+                            <Border Background="{StaticResource Field}" CornerRadius="8" Padding="12" Margin="0,10,0,0" Visibility="{Binding HasProposal, Converter={StaticResource BoolVis}}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding ProposalTitle}" FontWeight="SemiBold" Foreground="{StaticResource Cyan}"/>
+                                    <ItemsControl ItemsSource="{Binding ProposalEvidence}" Margin="0,6,0,0">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate><TextBlock Text="{Binding}" FontSize="12" Margin="0,1"/></DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock Text="{Binding ProposalUncertainty}" Style="{StaticResource Muted}" FontSize="11.5" Margin="0,6,0,8"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="Add to preview" Style="{StaticResource PrimaryButton}" Command="{Binding UseProposalCommand}" Margin="0,0,8,0"/>
+                                        <Button Content="Dismiss" Command="{Binding DismissProposalCommand}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardBorder}">
+                        <StackPanel>
+                            <ToggleButton IsChecked="{Binding ExceptionsOpen}" HorizontalAlignment="Left" Cursor="Hand" AutomationProperties.Name="Effect exceptions for this game">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <TextBlock x:Name="t" Text="▸ Effect exceptions for this game" Foreground="{StaticResource Cyan}" FontWeight="SemiBold" FontSize="15"/>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsChecked" Value="True"><Setter TargetName="t" Property="Text" Value="▾ Effect exceptions for this game"/></Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <TextBlock Text="Override a Personal Preference for this game only." Style="{StaticResource Muted}" FontSize="12" Margin="0,4,0,0"/>
+                            <ItemsControl ItemsSource="{Binding Exceptions}" Margin="0,8,0,0" Visibility="{Binding ExceptionsOpen, Converter={StaticResource BoolVis}}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,0,0,6">
+                                            <ComboBox DockPanel.Dock="Right" Width="175" MinWidth="0" ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}" AutomationProperties.Name="{Binding Label}">
+                                                <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}" TextWrapping="NoWrap"/></DataTemplate></ComboBox.ItemTemplate>
+                                            </ComboBox>
+                                            <TextBlock Text="{Binding Label}" VerticalAlignment="Center" FontSize="13"/>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardBorder}">
+                        <StackPanel>
+                            <TextBlock Text="Keep open while playing" Style="{StaticResource H2}"/>
+                            <TextBlock Text="Apps Gaming Session Cleanup must never close for this game (for example your voice chat or recorder)." Style="{StaticResource Muted}" FontSize="12" Margin="0,0,0,8"/>
+                            <ItemsControl ItemsSource="{Binding KeepOpen}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Content="Remove" Style="{StaticResource LinkButton}"
+                                                    Command="{Binding DataContext.RemoveKeepCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"/>
+                                            <TextBlock Text="{Binding}" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <DockPanel Margin="0,8,0,0">
+                                <Button DockPanel.Dock="Right" Content="Add" Command="{Binding AddKeepCommand}" Margin="8,0,0,0"/>
+                                <TextBox Text="{Binding NewKeepApp, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="App name to keep open" ToolTip="Program name, e.g. discord or obs64"/>
+                            </DockPanel>
                         </StackPanel>
                     </Border>
 

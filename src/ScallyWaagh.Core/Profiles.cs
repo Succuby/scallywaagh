@@ -25,6 +25,10 @@ public sealed class GameProfile
     public Dictionary<string, string> CustomOverrides { get; set; } = [];
     public DateTimeOffset? LastApplied { get; set; }
     public string? LastBackupId { get; set; }
+    /// <summary>When an adaptive proposal was last accepted; the next one waits for a session after this.</summary>
+    public DateTimeOffset? LastAdaptiveAccepted { get; set; }
+    /// <summary>Settings the last accepted adaptive proposal changed.</summary>
+    public Dictionary<string, string> LastAdaptiveChanges { get; set; } = [];
 
     public bool AdvancedDiffers => CpuBudget != OverallBudget || RamBudget != OverallBudget || GpuBudget != OverallBudget;
 
@@ -52,6 +56,11 @@ public sealed class AppState
     public List<string> ScanFolders { get; set; } = [];
     public bool ScanDefaultGameFolders { get; set; } = true;
     public string? LastOpenedGameId { get; set; }
+    public CleanupSettings Cleanup { get; set; } = new();
+    public AdaptiveSettings Adaptive { get; set; } = new();
+    public bool OnboardingDone { get; set; }
+    /// <summary>Game versions seen at last scan, to spot updates that make stale recommendations or backups.</summary>
+    public Dictionary<string, string> KnownVersions { get; set; } = [];
 
     public GameProfile ProfileFor(string gameId)
     {

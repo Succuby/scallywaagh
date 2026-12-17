@@ -28,6 +28,42 @@
                 </StackPanel>
             </Border>
 
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <TextBlock Text="Windows gaming settings" Style="{StaticResource H2}"/>
+                    <TextBlock Text="Read only. ScallyWaagh! explains and links to each setting; you decide and change it yourself." Style="{StaticResource Muted}" Margin="0,0,0,10"/>
+                    <ItemsControl ItemsSource="{Binding Checks}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="0,10">
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Content="Open in Settings" Style="{StaticResource LinkButton}" VerticalAlignment="Center"
+                                                Visibility="{Binding SettingsUri, Converter={StaticResource NullVis}}"
+                                                Command="{Binding DataContext.OpenSettingsCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding SettingsUri}"/>
+                                        <StackPanel Margin="0,0,12,0">
+                                            <TextBlock FontWeight="SemiBold"><Run Text="{Binding Name, Mode=OneWay}"/><Run Text=": "/><Run Text="{Binding Value, Mode=OneWay}">
+                                                <Run.Style>
+                                                    <Style TargetType="Run">
+                                                        <Setter Property="Foreground" Value="{StaticResource Text}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Status}" Value="Good"><Setter Property="Foreground" Value="{StaticResource Good}"/></DataTrigger>
+                                                            <DataTrigger Binding="{Binding Status}" Value="Advice"><Setter Property="Foreground" Value="{StaticResource Warn}"/></DataTrigger>
+                                                            <DataTrigger Binding="{Binding Status}" Value="Info"><Setter Property="Foreground" Value="{StaticResource Cyan}"/></DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Run.Style>
+                                            </Run></TextBlock>
+                                            <TextBlock Text="{Binding Explanation}" Style="{StaticResource Muted}" FontSize="12.5"/>
+                                            <TextBlock Text="{Binding HowTo}" FontSize="12.5" Foreground="{StaticResource Cyan}" Visibility="{Binding HowTo, Converter={StaticResource NullVis}}"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
             <ItemsControl ItemsSource="{Binding DisplayCards}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>

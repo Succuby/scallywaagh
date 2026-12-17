@@ -94,6 +94,20 @@ public partial class GamePageViewModel : ObservableObject
     public ObservableCollection<PrefLine> PrefLines { get; } = [];
     public ObservableCollection<BackupRecord> HistoryItems { get; } = [];
     public ObservableCollection<DisplayInfo> Displays { get; } = [];
+    public ObservableCollection<ExceptionViewModel> Exceptions { get; } = [];
+    public ObservableCollection<string> ProposalEvidence { get; } = [];
+    public ObservableCollection<string> KeepOpen { get; } = [];
+
+    [ObservableProperty] string upscalerText = "Checking the game's files…";
+    [ObservableProperty] string? versionWarning;
+    [ObservableProperty] string adaptiveStatus = "";
+    [ObservableProperty] string? proposalTitle;
+    [ObservableProperty] string? proposalUncertainty;
+    [ObservableProperty] string newKeepApp = "";
+    [ObservableProperty] bool exceptionsOpen;
+    AdaptiveProposal? _proposal;
+    IReadOnlyList<string> _usableUpscalers = [];
+    public bool HasProposal => _proposal is not null;
 
     public GamePageViewModel(MainViewModel main, GameRowViewModel row)
     {
@@ -110,7 +124,10 @@ public partial class GamePageViewModel : ObservableObject
         preference = Profile.Preference;
         isRunning = row.IsRunning;
         _loading = false;
+        BuildExceptions();
+        foreach (var k in S.State.Cleanup.PerGameKeep.GetValueOrDefault(row.Game.Id) ?? []) KeepOpen.Add(k);
         OnSystemChanged();
+        _ = DetectUpscalersAsync();
     }
 
     public void OnSystemChanged()
@@ -136,6 +153,11 @@ public partial class GamePageViewModel : ObservableObject
         foreach (var n in Row.Adapter?.Notes ?? []) Notes.Add(n);
         if (_readError is not null) Notes.Insert(0, $"Could not read settings safely: {_readError}. Apply is disabled.");
         RefreshHistory();
+        RefreshAdaptive();
+        var lastApplied = HistoryItems.FirstOrDefault(r => r.Status == ChangeStatus.Applied);
+        VersionWarning = lastApplied?.GameVersion is string v && Game.Version is string now && v != now
+            ? $"{Game.Name} was updated (build {v} → {now}) since ScallyWaagh! last applied changes. Restore still works if the settings file was not rewritten; check the preview before applying again."
+            : Row.UpdatedSinceLastScan ? $"{Game.Name} was updated since the last scan. Recommendations were rebuilt from its current settings." : null;
         Recompute();
     }
 
@@ -178,7 +200,7 @@ public partial class GamePageViewModel : ObservableObject
         }
         else
         {
-            foreach (var g in ManualGuidance.For(Game, Profile, S.State.Preferences, display)) Guidance.Add(g);
+            foreach (var g in ManualGuidance.For(Game, Profile, S.State.Preferences, display, _usableUpscalers)) Guidance.Add(g);
             Confidence = "Manual guidance: nothing is changed automatically for this game.";
             DisplayContext = display?.Current is null ? "Desktop display mode: Unknown" : $"Desktop display mode: {display.Current} on {display.Title}";
             ChangeCount = 0;
@@ -238,6 +260,7 @@ public partial class GamePageViewModel : ObservableObject
         DisplayFacts.Add(new("Refresh rates at this resolution", display is null ? "Unknown" : string.Join(", ", display.RefreshRatesAtCurrentResolution.Select(r => $"{r} Hz"))));
         DisplayFacts.Add(new("HDR", display is null ? "Unknown" : $"Supported: {Format.Tri(display.HdrSupported)} · On in Windows: {Format.Tri(display.HdrEnabled)}"));
         DisplayFacts.Add(new("Variable refresh (VRR)", "Unknown: Windows does not report it reliably"));
+        DisplayFacts.Add(new("Upscalers / frame generation", UpscalerText));
     }
 
     void BuildPreferenceLines()
@@ -348,6 +371,105 @@ public partial class GamePageViewModel : ObservableObject
         }
     }
 
+    async Task DetectUpscalersAsync()
+    {
+        var path = Game.InstallPath;
+        var gpu = _main.Snapshot.PrimaryGpu;
+        var found = await Task.Run(() => UpscalerDetector.Detect(path));
+        _usableUpscalers = UpscalerDetector.Usable(found, gpu);
+        UpscalerText = !found.Any && !found.DlssFrameGen && !found.FsrFrameGen
+            ? "None found in the game's files (the game may still have its own built-in upscaler)."
+            : $"In the game's files: {string.Join(", ", found.Names())}. Usable on {gpu?.Name ?? "your GPU"}: {(_usableUpscalers.Count == 0 ? "none confirmed" : string.Join(", ", _usableUpscalers))}.";
+        Recompute();
+    }
+
+    void BuildExceptions()
+    {
+        Exceptions.Clear();
+        foreach (var e in EffectCatalog.All)
+        {
+            var map = S.State.Preferences.PerGame.GetValueOrDefault(Game.Id);
+            var choice = map is not null && map.TryGetValue(e.Id, out var c) ? c.ToString() : "Global";
+            Exceptions.Add(new ExceptionViewModel(e, choice, S.State.Preferences.GlobalChoice(e.Id), OnExceptionChanged));
+        }
+    }
+
+    void OnExceptionChanged(ExceptionViewModel x)
+    {
+        var map = S.State.Preferences.PerGame.TryGetValue(Game.Id, out var m) ? m : S.State.Preferences.PerGame[Game.Id] = [];
+        if (x.Choice == "Global") map.Remove(x.Info.Id);
+        else map[x.Info.Id] = Enum.Parse<EffectChoice>(x.Choice);
+        if (map.Count == 0) S.State.Preferences.PerGame.Remove(Game.Id);
+        S.Save();
+        Recompute();
+    }
+
+    void RefreshAdaptive()
+    {
+        ProposalEvidence.Clear();
+        _proposal = null;
+        var on = S.State.Adaptive.Enabled;
+        var last = S.Sessions.Sessions().Where(s => s.GameId == Game.Id).OrderByDescending(s => s.End).FirstOrDefault();
+        var p = S.Sessions.Proposals().GetValueOrDefault(Game.Id);
+        if (p is not null && Row.Adapter is not null && p.Changes.Keys.All(k => Row.Adapter.Settings.Any(s => s.Id == k))
+            && !p.Changes.All(c => _current.TryGetValue(c.Key, out var v) && v == c.Value))
+        {
+            _proposal = p;
+            ProposalTitle = $"Suggested for your next session: {p.Direction}";
+            ProposalUncertainty = p.Uncertainty;
+            foreach (var e in p.Evidence) ProposalEvidence.Add(e);
+        }
+        else { ProposalTitle = null; ProposalUncertainty = null; }
+        AdaptiveStatus = !on
+            ? "Adaptive optimization is off. Turn it on in Settings to get suggestions based on how this game actually runs."
+            : last is null ? "On. Measurements start the next time you play (read-only). Sessions under 5 minutes are not used."
+            : $"Last session {last.Start:g}, {last.Duration.TotalMinutes:0} min: GPU {(last.GameGpuAvg is double g ? $"{g:0}%" : "unknown")}, CPU {(last.GameCpuAvg is double c ? $"{c:0}%" : "unknown")}, memory peak {Format.Bytes(last.GameRamMax)}. FPS not measured."
+              + (last.LongEnough ? "" : " Too short for a suggestion.");
+        OnPropertyChanged(nameof(HasProposal));
+    }
+
+    [RelayCommand]
+    void UseProposal()
+    {
+        if (_proposal is null) return;
+        foreach (var (k, v) in _proposal.Changes) Profile.CustomOverrides[k] = v;
+        Profile.LastAdaptiveAccepted = DateTimeOffset.Now;
+        Profile.LastAdaptiveChanges = new(_proposal.Changes);
+        S.Save();
+        Recompute();
+        Show("Suggestion added to the preview as a custom choice. Review it and press Apply Changes (a backup is made first). The next suggestion waits for one more session.", false);
+    }
+
+    [RelayCommand]
+    void DismissProposal()
+    {
+        S.Sessions.SetProposal(Game.Id, null);
+        RefreshAdaptive();
+    }
+
+    [RelayCommand]
+    void Launch() => _main.LaunchCommand.Execute(Row);
+
+    [RelayCommand]
+    void AddKeep()
+    {
+        var name = System.IO.Path.GetFileNameWithoutExtension(NewKeepApp.Trim());
+        if (name.Length == 0) return;
+        var set = S.State.Cleanup.PerGameKeep.TryGetValue(Game.Id, out var s) ? s : S.State.Cleanup.PerGameKeep[Game.Id] = new(StringComparer.OrdinalIgnoreCase);
+        if (set.Add(name)) KeepOpen.Add(name);
+        NewKeepApp = "";
+        S.Save();
+    }
+
+    [RelayCommand]
+    void RemoveKeep(string? name)
+    {
+        if (name is null) return;
+        if (S.State.Cleanup.PerGameKeep.TryGetValue(Game.Id, out var s)) s.Remove(name);
+        KeepOpen.Remove(name);
+        S.Save();
+    }
+
     // ---- footer actions ----
 
     [RelayCommand(CanExecute = nameof(CanApply))]
@@ -419,4 +541,25 @@ public partial class GamePageViewModel : ObservableObject
         Message = text;
         MessageIsError = error;
     }
+}
+
+public partial class ExceptionViewModel : ObservableObject
+{
+    readonly Action<ExceptionViewModel> _changed;
+    public EffectInfo Info { get; }
+    public string Label => Info.Label;
+    public List<SettingOption> Options { get; }
+    [ObservableProperty] SettingOption selected;
+    public string Choice => Selected.Value;
+
+    public ExceptionViewModel(EffectInfo info, string choice, EffectChoice global, Action<ExceptionViewModel> changed)
+    {
+        Info = info;
+        _changed = changed;
+        var g = global switch { EffectChoice.AlwaysOff => "off", EffectChoice.AlwaysOn => "on", _ => "no preference" };
+        Options = [new("Global", $"Use global ({g})"), new("AlwaysOff", "Off for this game"), new("AlwaysOn", "On for this game")];
+        selected = Options.FirstOrDefault(o => o.Value == choice) ?? Options[0];
+    }
+
+    partial void OnSelectedChanged(SettingOption value) => _changed(this);
 }

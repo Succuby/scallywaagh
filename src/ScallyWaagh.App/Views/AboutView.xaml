@@ -15,10 +15,15 @@
                 <StackPanel>
                     <TextBlock Text="Understands your PC, finds your games, and sets them up for the best picture your hardware can hold, without risky system tweaks." Margin="0,0,0,10" FontSize="15"/>
                     <TextBlock Style="{StaticResource Muted}" FontSize="13" Margin="0,0,0,6"
-                               Text="Automatic changes are made only for games with a verified adapter (Satisfactory and Valheim in this version). Every other game gets its own page and a manual checklist."/>
+                               Text="Automatic changes are made only for games with a verified adapter. Every other game gets its own page and a manual checklist. Background-app cleanup and adaptive suggestions are opt-in and off until you turn them on."/>
                     <TextBlock Style="{StaticResource Muted}" FontSize="13" Margin="0,0,0,6"
                                Text="Recommendations are rules-based estimates. ScallyWaagh! does not predict FPS and does not claim savings it has not measured."/>
-                    <TextBlock Text="{Binding Repo}" Foreground="{StaticResource Cyan}" Margin="0,8,0,0"/>
+                    <WrapPanel Margin="0,10,0,0">
+                        <Button Content="Check for updates" Command="{Binding CheckForUpdatesCommand}" Style="{StaticResource PrimaryButton}" Margin="0,0,10,0"/>
+                        <Button Content="Open GitHub page" Command="{Binding OpenRepoCommand}"/>
+                    </WrapPanel>
+                    <TextBlock Text="{Binding UpdateStatus}" Foreground="{StaticResource Cyan}" Margin="0,8,0,0" Visibility="{Binding UpdateStatus, Converter={StaticResource NullVis}}"/>
+                    <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="0,8,0,0" Text="Updates are checked only when you press the button. Automatic changes: Satisfactory and Valheim. Every other game: manual checklist."/>
                 </StackPanel>
             </Border>
         </StackPanel>

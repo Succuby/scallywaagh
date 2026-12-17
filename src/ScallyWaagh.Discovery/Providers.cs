@@ -73,7 +73,7 @@ public sealed class SteamProvider(string? steamRootOverride = null) : IGameDisco
                 var install = Path.Combine(apps, "common", dir);
                 if (!Directory.Exists(install)) continue;
                 yield return new GameInstallation(GameInstallation.MakeId("steam", install), name, install, "Steam",
-                    Exe.Guess(install), Cover(root, appId), appId);
+                    Exe.Guess(install), Cover(root, appId), appId, state.Get("buildid"));
             }
         }
     }

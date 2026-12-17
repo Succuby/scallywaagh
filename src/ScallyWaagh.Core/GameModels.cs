@@ -11,7 +11,8 @@ public sealed record GameInstallation(
     string Source,
     string? ExecutablePath = null,
     string? CoverImagePath = null,
-    string? ExternalId = null)
+    string? ExternalId = null,
+    string? Version = null)
 {
     public static string MakeId(string source, string installPath)
     {

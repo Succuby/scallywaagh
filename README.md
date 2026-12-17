@@ -9,11 +9,19 @@ A Windows 10/11 app that reads your PC's hardware and displays, finds your insta
 - **Personal Preferences** at the top of Settings: turn off motion blur, bloom, film grain, chromatic aberration, depth of field, camera shake and more **once, for every game**. They beat every budget and preset.
 - **Visual fidelity first**: the game's output stays at your Windows desktop resolution at every budget. Lower internal render scale is always labelled as not native.
 - **Safe changes**: exact before/after preview, game must be closed, backup first, read-back check, automatic rollback on failure, one-click restore.
+- **Background Apps** (opt-in): see what runs next to your games with measured CPU, RAM and GPU use. Automatic Bloatware Cleanup gracefully closes only optional apps (Copilot app, News, Weather…) and apps you approve, never Windows, security, drivers, launchers, anti-cheat or network/VPN tools, and never force-kills.
+- **Adaptive optimization** (opt-in): read-only measurements while you play, then one small, explained suggestion after you quit. FPS is not measured, and the app says so.
+- **Windows checks**: Game Mode, GPU scheduling, power plan, refresh rate, HDR and more, explained with a link to the right Settings page. Never changed for you.
 - **Honest**: unknown values are shown as Unknown. No FPS predictions, no claimed savings that were not measured. Everything stays on your PC: no account, no telemetry.
 
 ## Download
 
-Get `ScallyWaagh.exe` from [Releases](https://github.com/Succuby/scallywaagh/releases). It is a single portable file: no installer, no administrator rights. Windows SmartScreen may warn because the file is not code-signed yet.
+From [Releases](https://github.com/Succuby/scallywaagh/releases):
+
+- `ScallyWaagh.App-win-Setup.exe`: installs for your user only (no administrator rights), adds a Start menu entry and supports one-click updates from About.
+- `ScallyWaagh.exe`: single portable file, nothing installed.
+
+Windows SmartScreen may warn because the files are not code-signed yet. Your settings, backups and history live in `%LOCALAPPDATA%\ScallyWaagh` and survive uninstalling.
 
 ## Which games can it change?
 

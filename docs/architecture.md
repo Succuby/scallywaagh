@@ -10,8 +10,8 @@ scan -> normalise hardware facts -> discover games -> resolve verified adapter -
 
 | Project | Role |
 |---|---|
-| `ScallyWaagh.Core` | Models (`SystemSnapshot`, `GameInstallation`, `GameProfile`, `PersonalPreferences`), adapter contract (`IGameAdapter`), `RuleBasedRecommendationEngine`, manual guidance, JSON state store, redacting log |
-| `ScallyWaagh.Windows` | Read-only probes: WMI + registry (CPU, GPU/VRAM, RAM, OS, power), `QueryDisplayConfig` / `EnumDisplaySettingsEx` / `GetDpiForMonitor` (displays, preferred mode, HDR), process monitor |
+| `ScallyWaagh.Core` | Cleanup policy + allowlist, adaptive advisor + session store, upscaler detection. Models (`SystemSnapshot`, `GameInstallation`, `GameProfile`, `PersonalPreferences`), adapter contract (`IGameAdapter`), `RuleBasedRecommendationEngine`, manual guidance, JSON state store, redacting log |
+| `ScallyWaagh.Windows` | Windows gaming checks, Background Apps scan + graceful close + cleanup runner/log, read-only `SessionMonitor`, GPU counters. Read-only probes: WMI + registry (CPU, GPU/VRAM, RAM, OS, power), `QueryDisplayConfig` / `EnumDisplaySettingsEx` / `GetDpiForMonitor` (displays, preferred mode, HDR), process monitor |
 | `ScallyWaagh.Discovery` | `IGameDiscoveryProvider` per source (Steam VDF, Epic manifests, GOG, Ubisoft, uninstall registry, Xbox, folder scan, manual) and `DiscoveryService` (isolation + de-duplication) |
 | `ScallyWaagh.GameAdapters` | `IniDocument` (byte-preserving editor), `SatisfactoryAdapter`, `ValheimAdapter`, read-only `ConfigLocator` for Unreal/Unity hints |
 | `ScallyWaagh.Changes` | `ChangeService` (the only write path), `HistoryRepository`, backup manifests |

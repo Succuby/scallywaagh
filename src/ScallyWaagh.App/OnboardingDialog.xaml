@@ -1,0 +1,39 @@
+<Window x:Class="ScallyWaagh.App.OnboardingDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="680" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{StaticResource Card}" Foreground="{StaticResource Text}" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14"
+        Title="Welcome to ScallyWaagh!">
+    <StackPanel Margin="28">
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+            <Image Source="pack://application:,,,/Assets/logo-256.png" Width="64" Height="64"/>
+            <StackPanel Margin="16,0,0,0" VerticalAlignment="Center">
+                <TextBlock Text="Welcome to ScallyWaagh!" FontSize="22" FontWeight="Bold"/>
+                <TextBlock Text="Three optional choices. You can change all of them later." Style="{StaticResource Muted}" FontSize="13.5"/>
+            </StackPanel>
+        </StackPanel>
+
+        <Border Background="{StaticResource Field}" CornerRadius="8" Padding="16" Margin="0,0,0,10">
+            <StackPanel>
+                <CheckBox x:Name="CleanImageBox" Content="Use the Clean image preset" FontWeight="SemiBold"/>
+                <TextBlock Style="{StaticResource Muted}" Margin="24,2,0,0" Text="Turns off motion blur, film grain, chromatic aberration, vignette and lens dirt in every supported game (shown in each game's preview first)."/>
+            </StackPanel>
+        </Border>
+        <Border Background="{StaticResource Field}" CornerRadius="8" Padding="16" Margin="0,0,0,10">
+            <StackPanel>
+                <CheckBox x:Name="CleanupBox" Content="Enable Automatic Bloatware Cleanup" FontWeight="SemiBold"/>
+                <TextBlock Style="{StaticResource Muted}" Margin="24,2,0,0" Text="Before each game, gracefully closes optional apps such as the Copilot app, News and Weather (and any app you approve later). Never closes Windows, security, drivers, launchers, network/VPN tools, anti-cheat or apps with unsaved work. Every action is logged, and one switch turns it off."/>
+            </StackPanel>
+        </Border>
+        <Border Background="{StaticResource Field}" CornerRadius="8" Padding="16" Margin="0,0,0,10">
+            <StackPanel>
+                <CheckBox x:Name="AdaptiveBox" Content="Enable adaptive optimization" FontWeight="SemiBold"/>
+                <TextBlock Style="{StaticResource Muted}" Margin="24,2,0,0" Text="While you play, reads CPU, GPU and memory use (read-only, nothing in the game is touched). After you quit a supported game, suggests one small change for next time. Stored on this PC for 30 days; never uploaded."/>
+            </StackPanel>
+        </Border>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button Content="Skip" IsCancel="True" Margin="0,0,10,0" Click="Skip_Click"/>
+            <Button Content="Continue" Style="{StaticResource PrimaryButton}" IsDefault="True" Click="Ok_Click"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

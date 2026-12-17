@@ -1,0 +1,154 @@
+<UserControl x:Class="ScallyWaagh.App.Views.BackgroundAppsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="32,28,32,20" Focusable="False">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="20"/>
+                <ColumnDefinition Width="380"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel>
+                <DockPanel Margin="0,0,0,6">
+                    <Button DockPanel.Dock="Right" Content="Scan now" Command="{Binding ScanCommand}" Style="{StaticResource PrimaryButton}" VerticalAlignment="Center"/>
+                    <StackPanel>
+                        <TextBlock Text="Background Apps" Style="{StaticResource H1}"/>
+                        <TextBlock Text="What is running next to your games, measured, with a reason for every recommendation. Nothing is closed without your approval." Style="{StaticResource Muted}" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </DockPanel>
+                <TextBlock Text="{Binding Message}" Foreground="{StaticResource Cyan}" Margin="0,8,0,0" Visibility="{Binding Message, Converter={StaticResource NullVis}}"/>
+                <DockPanel Margin="0,14,0,10">
+                    <CheckBox DockPanel.Dock="Right" Content="Show protected and unknown processes too" IsChecked="{Binding ShowAll}"/>
+                    <TextBlock Text="{Binding Summary}" Style="{StaticResource Muted}"/>
+                </DockPanel>
+                <TextBlock Text="Measuring CPU, memory and GPU use…" Style="{StaticResource Muted}" Visibility="{Binding IsScanning, Converter={StaticResource BoolVis}}"/>
+
+                <ItemsControl ItemsSource="{Binding Rows}" KeyboardNavigation.TabNavigation="Continue">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource CardBorder}" Padding="14,10" Margin="0,0,0,8">
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Content="Keep open" Style="{StaticResource LinkButton}" Margin="0,0,6,0" Visibility="{Binding CanPin, Converter={StaticResource BoolVis}}"
+                                                Command="{Binding DataContext.TogglePinCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"
+                                                ToolTip="Never close this app, for any game"/>
+                                        <Button Content="Approve for cleanup" Style="{StaticResource LinkButton}" Margin="0,0,6,0" Visibility="{Binding CanApprove, Converter={StaticResource BoolVis}}"
+                                                Command="{Binding DataContext.ToggleApproveCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"
+                                                ToolTip="Close this exact app automatically before games (when cleanup is on)"/>
+                                        <Button Content="Close…" IsEnabled="{Binding CanClose}"
+                                                Command="{Binding DataContext.CloseCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"/>
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,12,0">
+                                        <TextBlock FontWeight="SemiBold"><Run Text="{Binding Name, Mode=OneWay}"/><Run Text="  ·  " Foreground="{StaticResource Subtle}"/><Run Text="{Binding CategoryText, Mode=OneWay}" Foreground="{StaticResource Cyan}"/></TextBlock>
+                                        <TextBlock Text="{Binding Publisher}" Style="{StaticResource Muted}" FontSize="12"/>
+                                        <TextBlock Text="{Binding Metrics}" FontSize="12.5" Margin="0,3,0,0"/>
+                                        <TextBlock Text="{Binding Reason}" Style="{StaticResource Muted}" FontSize="12"/>
+                                        <TextBlock Text="{Binding WarningText}" Foreground="{StaticResource Warn}" FontSize="12" Visibility="{Binding WarningText, Converter={StaticResource NullVis}}"/>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="Kept open (pinned) " Foreground="{StaticResource Good}" FontSize="12" Visibility="{Binding IsPinned, Converter={StaticResource BoolVis}}"/>
+                                            <TextBlock Text="Approved for cleanup" Foreground="{StaticResource Good}" FontSize="12" Visibility="{Binding IsApproved, Converter={StaticResource BoolVis}}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Style="{StaticResource Muted}" Margin="0,6,0,0" FontSize="12"
+                           Text="Disk use per app is not measured, so it shows Unknown. Freeing memory alone does not raise FPS; ScallyWaagh! only reports gains it measures."/>
+            </StackPanel>
+
+            <!-- Right column: settings and log -->
+            <StackPanel Grid.Column="2">
+                <Border Style="{StaticResource CardBorder}">
+                    <StackPanel>
+                        <TextBlock Text="Gaming Session Cleanup" Style="{StaticResource H2}"/>
+                        <CheckBox IsChecked="{Binding AutomaticEnabled}" Content="Enable Automatic Bloatware Cleanup" FontWeight="SemiBold"/>
+                        <TextBlock Style="{StaticResource Muted}" Margin="22,0,0,8" FontSize="12"
+                                   Text="Runs before each game (Play button) or as soon as a game starts. No prompts for the apps you allowed."/>
+                        <Button Content="Disable Cleanup now" Command="{Binding DisableNowCommand}" HorizontalAlignment="Left" Margin="0,0,0,12"
+                                Visibility="{Binding AutomaticEnabled, Converter={StaticResource BoolVis}}"/>
+                        <TextBlock Text="Mode" Style="{StaticResource Label}"/>
+                        <RadioButton GroupName="mode" Content="Observe only (nothing is closed)" Foreground="{StaticResource Text}" Margin="0,4"
+                                     IsChecked="{Binding Mode, Converter={StaticResource Equals}, ConverterParameter=ObserveOnly}"/>
+                        <RadioButton GroupName="mode" Content="Ask before closing (close by hand from the list)" Foreground="{StaticResource Text}" Margin="0,4"
+                                     IsChecked="{Binding Mode, Converter={StaticResource Equals}, ConverterParameter=AskBeforeClosing}"/>
+                        <RadioButton GroupName="mode" Content="Remember approved apps (close them automatically)" Foreground="{StaticResource Text}" Margin="0,4"
+                                     IsChecked="{Binding Mode, Converter={StaticResource Equals}, ConverterParameter=RememberApprovedApps}"/>
+                        <CheckBox IsChecked="{Binding RelaunchAfterGame}" Content="Reopen closed apps after the game" Margin="0,10,0,0"/>
+                        <TextBlock Style="{StaticResource Muted}" Margin="22,0,0,0" FontSize="12" Text="Unsaved state from before is not restored. Store apps cannot be reopened automatically."/>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardBorder}">
+                    <StackPanel>
+                        <TextBlock Text="Optional apps list" Style="{StaticResource H2}"/>
+                        <TextBlock Text="{Binding AllowlistVersion}" Style="{StaticResource Muted}" FontSize="12" Margin="0,0,0,8"/>
+                        <ItemsControl ItemsSource="{Binding Allowlist}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,0,0,6">
+                                        <CheckBox IsChecked="{Binding Enabled}" Content="{Binding Name}"/>
+                                        <TextBlock Text="{Binding Description}" Style="{StaticResource Muted}" FontSize="11.5" Margin="22,0,0,0"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="0,6,0,0"
+                                   Text="Never on this list: Windows parts, Defender and other security, Windows Update, drivers, launchers, anti-cheat, network and VPN services (including Remote Access and Telephony), Edge and WebView2."/>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardBorder}">
+                    <StackPanel>
+                        <TextBlock Text="Approved and kept-open apps" Style="{StaticResource H2}"/>
+                        <TextBlock Text="Approved (closed before games):" Style="{StaticResource Label}"/>
+                        <ItemsControl ItemsSource="{Binding Approved}" Margin="0,4,0,8">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Content="Remove" Style="{StaticResource LinkButton}"
+                                                Command="{Binding DataContext.RemoveApprovedCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"/>
+                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="Always kept open:" Style="{StaticResource Label}"/>
+                        <ItemsControl ItemsSource="{Binding Pinned}" Margin="0,4,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Content="Remove" Style="{StaticResource LinkButton}"
+                                                Command="{Binding DataContext.UnpinCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"/>
+                                        <TextBlock Text="{Binding}" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardBorder}">
+                    <StackPanel>
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Clear" Style="{StaticResource LinkButton}" Command="{Binding ClearLogCommand}"/>
+                            <TextBlock Text="Action log" Style="{StaticResource H2}"/>
+                        </DockPanel>
+                        <ItemsControl ItemsSource="{Binding LogItems}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,0,0,6">
+                                        <TextBlock FontSize="12.5"><Run Text="{Binding At, Mode=OneWay, StringFormat=g}" Foreground="{StaticResource Subtle}"/><Run Text="  "/><Run Text="{Binding App, Mode=OneWay}" FontWeight="SemiBold"/><Run Text=": "/><Run Text="{Binding Result, Mode=OneWay}" Foreground="{StaticResource Cyan}"/></TextBlock>
+                                        <TextBlock Text="{Binding Reason}" Style="{StaticResource Muted}" FontSize="11.5"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

@@ -61,6 +61,10 @@ public sealed class AppStateStore(AppPaths paths)
             s.Profiles ??= [];
             s.ManualGames ??= [];
             s.ScanFolders ??= [];
+            s.Cleanup ??= new();
+            s.Cleanup.PinnedApps = new HashSet<string>(s.Cleanup.PinnedApps ?? [], StringComparer.OrdinalIgnoreCase);
+            s.Adaptive ??= new();
+            s.KnownVersions ??= [];
             return s;
         }
         catch (Exception)

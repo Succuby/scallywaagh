@@ -31,7 +31,7 @@ public partial class App : Application
     /// <summary>Optional start page for diagnostics and screenshots: --page settings | system | history | about, or --game "Name".</summary>
     static async Task StartAsync(MainViewModel vm, string[] args)
     {
-        await vm.InitializeAsync();
+        await vm.InitializeAsync(allowOnboarding: !args.Contains("--screenshot"));
         for (int i = 0; i + 1 < args.Length; i++)
         {
             if (args[i] == "--page") vm.NavigateCommand.Execute(args[i + 1]);
@@ -43,7 +43,7 @@ public partial class App : Application
         var shot = Array.IndexOf(args, "--screenshot");
         if (shot >= 0 && shot + 1 < args.Length)
         {
-            await Task.Delay(1500);
+            await Task.Delay(args.Contains("background") ? 6000 : 2500);
             SaveWindowImage(Current.MainWindow, args[shot + 1]);
             Current.Shutdown();
         }

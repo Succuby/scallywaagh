@@ -12,6 +12,7 @@
             <local:InverseBoolVisConverter x:Key="InvBoolVis"/>
             <local:NullVisConverter x:Key="NullVis"/>
             <local:ImagePathConverter x:Key="ImagePath"/>
+            <local:ExeIconConverter x:Key="ExeIcon"/>
             <local:EqualsConverter x:Key="Equals"/>
         </ResourceDictionary>
     </Application.Resources>

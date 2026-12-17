@@ -13,6 +13,7 @@
     <ProjectReference Include="..\..\src\ScallyWaagh.Discovery\ScallyWaagh.Discovery.csproj" />
     <ProjectReference Include="..\..\src\ScallyWaagh.GameAdapters\ScallyWaagh.GameAdapters.csproj" />
     <ProjectReference Include="..\..\src\ScallyWaagh.Changes\ScallyWaagh.Changes.csproj" />
+    <ProjectReference Include="..\..\src\ScallyWaagh.Windows\ScallyWaagh.Windows.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

@@ -55,6 +55,8 @@ public sealed class RuleBasedRecommendationEngine : IRecommendationEngine
         var cpuFraction = Fraction(p.CpuBudget, p.Preference);
         var vram = input.System.PrimaryGpu?.DedicatedVramBytes;
         var items = new List<SettingRecommendation>();
+        var battery = input.System.Power.OnAc == Tri.No;
+        if (battery) warnings.Add("Running on battery: frame caps are held at 60 FPS or lower to save charge. Plug in for the full recommendation.");
 
         foreach (var s in input.Settings)
         {
@@ -64,7 +66,7 @@ public sealed class RuleBasedRecommendationEngine : IRecommendationEngine
                 SettingRole.Effect => ForEffect(input, s, current),
                 SettingRole.OutputResolution => ForResolution(s, current, desktop),
                 SettingRole.RenderScale => ForRenderScale(s, current, p),
-                SettingRole.FpsCap => ForFpsCap(s, current, p, desktop),
+                SettingRole.FpsCap => ForFpsCap(s, current, p, desktop, battery),
                 SettingRole.VSync => Keep(s, current, "Left as is: variable refresh rate (G-Sync/FreeSync) support could not be confirmed, so ScallyWaagh! does not change V-Sync automatically."),
                 SettingRole.Textures => ForTextures(s, current, vram),
                 SettingRole.AntiAliasing => ForLevel(s, current, Math.Max(gpuFraction, 0.67), "Anti-aliasing is kept high to keep edges and text clean."),
@@ -184,7 +186,7 @@ public sealed class RuleBasedRecommendationEngine : IRecommendationEngine
         return new(s, current, best, reason, best == current ? RecommendationSource.Unchanged : RecommendationSource.Automatic);
     }
 
-    static SettingRecommendation ForFpsCap(SettingDefinition s, string? current, GameProfile p, DisplayMode? desktop)
+    static SettingRecommendation ForFpsCap(SettingDefinition s, string? current, GameProfile p, DisplayMode? desktop, bool battery = false)
     {
         if (current is null) return Keep(s, current, "Not present in the game's config; left alone.");
         if (desktop is null) return Keep(s, current, "Refresh rate unknown; frame cap left alone.");
@@ -196,13 +198,16 @@ public sealed class RuleBasedRecommendationEngine : IRecommendationEngine
             _ => Math.Min(60, refresh)
         });
         desired = Math.Min(desired, refresh);
+        if (battery) desired = Math.Min(desired, 60);
         var numeric = s.Options
             .Select(o => (o, v: double.TryParse(o.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var d) ? d : 0))
             .Where(x => x.v > 0).ToList();
         if (numeric.Count == 0) return Keep(s, current, "No numeric frame caps available.");
         var pick = numeric.Where(x => x.v <= desired).OrderByDescending(x => x.v).Select(x => x.o.Value).FirstOrDefault()
                    ?? numeric.OrderBy(x => x.v).First().o.Value;
-        var reason = $"Your display runs at {refresh} Hz. A cap at or below that saves GPU work and power and keeps frame times even.";
+        var reason = battery
+            ? $"On battery: capped at {Math.Min(60, refresh)} FPS or lower to save charge (display {refresh} Hz)."
+            : $"Your display runs at {refresh} Hz. A cap at or below that saves GPU work and power and keeps frame times even.";
         return new(s, current, pick, reason, pick == current ? RecommendationSource.Unchanged : RecommendationSource.Automatic);
     }
 }

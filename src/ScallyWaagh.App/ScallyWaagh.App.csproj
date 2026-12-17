@@ -7,9 +7,12 @@
     <ApplicationIcon>..\..\assets\scallywaagh.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <NoWarn>$(NoWarn);MVVMTK0045</NoWarn>
+    <StartupObject>ScallyWaagh.App.Program</StartupObject>
+    <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\ScallyWaagh.Core\ScallyWaagh.Core.csproj" />
