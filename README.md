@@ -57,4 +57,4 @@ dotnet publish src/ScallyWaagh.App -c Release -r win-x64 --self-contained -p:Pub
 
 ## License
 
-[MIT](LICENSE)
+[GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0-only). You may use, change and share ScallyWaagh!; if you distribute it, or run a changed version for others over a network, you must publish your source under the same licence.

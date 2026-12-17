@@ -4,10 +4,10 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
-    <Version>0.2.2</Version>
+    <Version>0.2.3</Version>
     <Company>ScallyWaagh</Company>
     <Product>ScallyWaagh!</Product>
-    <Copyright>Copyright (c) 2026 Succuby. MIT License.</Copyright>
+    <Copyright>Copyright (c) 2026 Succuby. Licensed under AGPL-3.0.</Copyright>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>

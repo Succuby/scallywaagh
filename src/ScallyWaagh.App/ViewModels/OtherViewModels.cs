@@ -356,7 +356,7 @@ public partial class HistoryViewModel(MainViewModel main) : ObservableObject
 public partial class AboutViewModel : ObservableObject
 {
     public string Version => $"Version {Assembly.GetExecutingAssembly().GetName().Version?.ToString(3)}";
-    public string License => "MIT License · © 2026 Succuby";
+    public string License => "GNU AGPL-3.0 · © 2026 Succuby · free and open source";
     public string Repo => "https://github.com/Succuby/scallywaagh";
     [ObservableProperty] string? updateStatus;
     [ObservableProperty] bool isChecking;
