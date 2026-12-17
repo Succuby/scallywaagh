@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.IO;
 using System.Windows;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -245,12 +246,34 @@ public partial class MainViewModel : ObservableObject
         {
             if (row.Game.Source == "Steam" && row.Game.ExternalId is not null)
                 Process.Start(new ProcessStartInfo($"steam://rungameid/{row.Game.ExternalId}") { UseShellExecute = true });
+            else if (LauncherFor(row.Game) is { } launcher)
+            {
+                // These games sign in through their launcher, so open it rather than starting the game exe directly.
+                Process.Start(new ProcessStartInfo(launcher.Exe) { UseShellExecute = true });
+                Banner = $"Opened {launcher.Name}. Press Play there to start {row.Game.Name}." + (S.State.Cleanup.AutomaticEnabled ? " Cleanup already ran." : "");
+                return;
+            }
             else if (row.Game.ExecutablePath is not null)
                 Process.Start(new ProcessStartInfo(row.Game.ExecutablePath) { UseShellExecute = true, WorkingDirectory = System.IO.Path.GetDirectoryName(row.Game.ExecutablePath) });
             else { Banner = $"No executable known for {row.Game.Name}; start it from its launcher."; return; }
             Banner = $"Starting {row.Game.Name}…" + (S.State.Cleanup.AutomaticEnabled ? "" : " (Gaming Session Cleanup is off.)");
         }
         catch (Exception ex) { Banner = $"Could not start {row.Game.Name}: {ex.Message}"; }
+    }
+
+    static (string Name, string Exe)? LauncherFor(GameInstallation g)
+    {
+        string? exe = g.Source switch
+        {
+            "Battle.net" => new[]
+            {
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Battle.net", "Battle.net Launcher.exe"),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Battle.net", "Battle.net.exe"),
+            }.FirstOrDefault(File.Exists),
+            "Firestorm" => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Firestorm Launcher", "FirestormLauncher.exe") is var f && File.Exists(f) ? f : null,
+            _ => null
+        };
+        return exe is null ? null : (g.Source == "Firestorm" ? "the Firestorm Launcher" : "Battle.net", exe);
     }
 
     [RelayCommand]

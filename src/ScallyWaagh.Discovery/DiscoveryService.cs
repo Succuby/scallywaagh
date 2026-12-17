@@ -8,7 +8,7 @@ public sealed class DiscoveryService(IEnumerable<IGameDiscoveryProvider> provide
 {
     public static DiscoveryService CreateDefault() => new(
     [
-        new SteamProvider(), new EpicProvider(), new GogProvider(), new UbisoftProvider(),
+        new SteamProvider(), new BattleNetProvider(), new EpicProvider(), new GogProvider(), new UbisoftProvider(), new FirestormProvider(),
         new UninstallRegistryProvider(), new XboxProvider(), new FolderScanProvider(), new ManualProvider()
     ]);
 

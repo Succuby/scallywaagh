@@ -4,7 +4,7 @@
 
 A Windows 10/11 app that reads your PC's hardware and displays, finds your installed games, and recommends (and, only with your OK, applies) per-game graphics settings, without risky system tweaks.
 
-- **Finds your games**: Steam (every library), Epic, GOG, Ubisoft Connect, Battle.net / EA app / Riot / Rockstar and others via Windows "Installed apps", Xbox (`XboxGames`), game folders at each drive's top level (`C:\Games`, `D:\GOG Games`…), your own folders, and manual adds. No whole-disk scans.
+- **Finds your games**: Steam (every library), Battle.net (every World of Warcraft edition: retail, Classic, Classic Era, Forever, PTR…), Firestorm Launcher, Epic, GOG, Ubisoft Connect, EA app / Riot / Rockstar and others via Windows "Installed apps", Xbox (`XboxGames`), game folders at each drive's top level (`C:\Games`, `D:\GOG Games`…), your own folders, and manual adds. No whole-disk scans.
 - **Every game gets its own page** with a 25 / 50 / 75 / 100 % resource budget, Performance / Balanced / Quality priority, and separate CPU / RAM / GPU controls.
 - **Personal Preferences** at the top of Settings: turn off motion blur, bloom, film grain, chromatic aberration, depth of field, camera shake and more **once, for every game**. They beat every budget and preset.
 - **Visual fidelity first**: the game's output stays at your Windows desktop resolution at every budget. Lower internal render scale is always labelled as not native.

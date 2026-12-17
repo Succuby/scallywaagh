@@ -20,9 +20,8 @@ public sealed class ProcessMonitor : IProcessMonitor
             {
                 using (p)
                 {
-                    if (names.Contains(p.ProcessName)) return true;
                     var path = ImagePath(p.Id);
-                    if (path is not null && GameInstallation.NormalizePath(path).StartsWith(install, StringComparison.Ordinal)) return true;
+                    if (path is not null ? GameInstallation.NormalizePath(path).StartsWith(install, StringComparison.Ordinal) : names.Contains(p.ProcessName)) return true;
                 }
             }
             return false;
@@ -56,7 +55,9 @@ public sealed class ProcessMonitor : IProcessMonitor
         var names = new HashSet<string>(knownProcessNames.Select(n => Path.GetFileNameWithoutExtension(n)), StringComparer.OrdinalIgnoreCase);
         if (game.ExecutablePath is not null) names.Add(Path.GetFileNameWithoutExtension(game.ExecutablePath));
         var install = GameInstallation.NormalizePath(game.InstallPath) + "\\";
-        return snapshot.Any(p => names.Contains(p.Name) || (p.NormalizedPath?.StartsWith(install, StringComparison.Ordinal) ?? false));
+        // When Windows tells us where a process runs from, the folder decides (two games can both be called Wow.exe).
+        // The name is only used when the location cannot be read.
+        return snapshot.Any(p => p.NormalizedPath is not null ? p.NormalizedPath.StartsWith(install, StringComparison.Ordinal) : names.Contains(p.Name));
     }
 
     public static string? ImagePath(int pid)
