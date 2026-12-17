@@ -21,7 +21,7 @@ Status of v0.2.0. ✅ done and tested · 🟡 partly done · ⬜ not started
 - ✅ Windows gaming checks (FR-06): Game Mode, GPU scheduling, background recording, power plan, refresh rate, HDR, windowed optimisations, multi-GPU; read-only with links
 
 ## M4 Safe edits
-- ✅ Adapter contract, Satisfactory and Valheim adapters verified against real files
+- ✅ Adapter contract; Satisfactory, Valheim and World of Warcraft Forever (Config.wtf) adapters verified against real files (Firestorm BfA client deliberately excluded: different value scale)
 - ✅ Preview, consent, backup, running re-check, atomic replace, read-back validation, rollback, restore with external-edit warning, history, game-version stamp
 
 ## M5 Adaptive optimization (FR-05A)

@@ -8,7 +8,9 @@ public sealed class AdapterRegistry(IEnumerable<IGameAdapter> adapters) : IAdapt
 
     public IReadOnlyList<IGameAdapter> All { get; } = adapters.ToList();
 
-    public IGameAdapter? Resolve(GameInstallation game) => All.FirstOrDefault(a => a.Matches(game));
+    /// <summary>Fixed adapters first; adapters that depend on the install folder (World of Warcraft editions) are created per game.</summary>
+    public IGameAdapter? Resolve(GameInstallation game) =>
+        All.FirstOrDefault(a => a.Matches(game)) ?? (WowAdapter.IsWow(game) ? new WowAdapter(game) : null);
 }
 
 /// <summary>Read-only hints for games without a verified adapter: where their settings probably live. Never used to write.</summary>
@@ -18,8 +20,14 @@ public static class ConfigLocator
 
     public static ConfigHint? Find(GameInstallation game)
     {
-        try { return Unreal(game) ?? Unity(game); }
+        try { return Wtf(game) ?? Unreal(game) ?? Unity(game); }
         catch { return null; }
+    }
+
+    static ConfigHint? Wtf(GameInstallation game)
+    {
+        var f = Path.Combine(game.InstallPath, "WTF", "Config.wtf");
+        return File.Exists(f) ? new ConfigHint("World of Warcraft", f) : null;
     }
 
     static ConfigHint? Unreal(GameInstallation game)

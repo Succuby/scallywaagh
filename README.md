@@ -28,6 +28,7 @@ Windows SmartScreen may warn because the files are not code-signed yet. Your set
 | Game | How | What it can change |
 |---|---|---|
 | **Valheim** (Steam) | Verified adapter for its registry options | Motion blur, bloom, depth of field, chromatic aberration, sun shafts, camera shake, reduce flashing lights, FPS limit, V-Sync, anti-aliasing, shadows, SSAO, point-light shadows, soft particles, tessellation |
+| **World of Warcraft Forever** (Battle.net) | Verified adapter for `WTF\Config.wtf` (only keys already in the file; raid, account and sound lines untouched) | Resolution, render scale, max FPS, V-Sync, texture resolution and filtering, shadows, SSAO, liquid, particles, depth and compute effects, outlines, projected textures, view distance, environment detail, ground clutter (+ sun shafts / glow when present) |
 | **Satisfactory** (1.x) | Verified adapter for `GameUserSettings.ini` | Output resolution, render scale, frame rate limit, V-Sync, all quality groups (textures, shadows, GI, reflections, effects, clouds, view distance, foliage…) |
 | Every other game | Detected, own page, **manual checklist** | Nothing is written; you get step-by-step advice for the game's own options |
 

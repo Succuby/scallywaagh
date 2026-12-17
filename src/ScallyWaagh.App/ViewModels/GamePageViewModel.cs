@@ -240,7 +240,7 @@ public partial class GamePageViewModel : ObservableObject
             var scale = _rec.Items.FirstOrDefault(i => i.Setting.Role == SettingRole.RenderScale);
             var outValue = res?.Proposed ?? res?.Current;
             output = outValue ?? "Follows the desktop (borderless) or not stored";
-            if (scale?.Proposed is string sv && double.TryParse(sv, NumberStyles.Float, CultureInfo.InvariantCulture, out var pct) && outValue is not null)
+            if (scale?.Proposed is string sv && RuleBasedRecommendationEngine.RenderScalePercent(sv) is double pct && outValue is not null)
             {
                 var parts = outValue.Split('x');
                 if (parts.Length == 2 && int.TryParse(parts[0], out var w) && int.TryParse(parts[1], out var h))

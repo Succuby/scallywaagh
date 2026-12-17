@@ -102,6 +102,10 @@ public sealed class RuleBasedRecommendationEngine : IRecommendationEngine
         return new Recommendation(items, warnings, "Heuristic: estimated, not benchmarked. Actual FPS is not predicted.", displayContext);
     }
 
+    /// <summary>Render scale as a percentage. Games store it either as a percent (Satisfactory: 77) or a fraction (WoW: 0.77).</summary>
+    public static double? RenderScalePercent(string? value) =>
+        double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var d) ? (d <= 2.0 ? d * 100 : d) : null;
+
     public static double Fraction(int budget, QualityPreference pref)
     {
         double f = budget switch { >= 100 => 1.0, >= 75 => 0.85, >= 50 => 0.6, _ => 0.35 };
@@ -177,10 +181,10 @@ public sealed class RuleBasedRecommendationEngine : IRecommendationEngine
         if (p.Preference == QualityPreference.Quality) target = Math.Min(100, target + 10);
         if (p.Preference == QualityPreference.Performance && p.GpuBudget < 100) target -= 10;
         var best = s.Options
-            .Select(o => (o, v: double.TryParse(o.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var d) ? d : double.NaN))
+            .Select(o => (o, v: RenderScalePercent(o.Value) ?? double.NaN))
             .Where(x => !double.IsNaN(x.v))
             .OrderBy(x => Math.Abs(x.v - target)).Select(x => x.o.Value).FirstOrDefault() ?? current;
-        var reason = best.StartsWith("100")
+        var reason = RenderScalePercent(best) >= 99.9
             ? "Renders at full output resolution (native)."
             : $"Internal render at {s.LabelFor(best)} of the output, reconstructed by the game's upscaler. Output resolution is unchanged; this is not native rendering.";
         return new(s, current, best, reason, best == current ? RecommendationSource.Unchanged : RecommendationSource.Automatic);
